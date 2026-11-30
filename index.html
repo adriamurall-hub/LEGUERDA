@@ -28,12 +28,14 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 40px 20px;
+      padding: 40px 24px;
     }
 
-    .container {
+    /* Reproductor Principal centrat a dalt */
+    .player-wrapper {
       width: 100%;
       max-width: 550px;
+      margin-bottom: 35px;
     }
 
     h1 {
@@ -43,13 +45,11 @@
       font-size: 2em;
     }
 
-    /* Reproductor Principal */
     .player-card {
       background-color: var(--card-bg);
       padding: 24px;
       border-radius: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      margin-bottom: 30px;
       text-align: center;
     }
 
@@ -82,100 +82,173 @@
       outline: none;
     }
 
-    /* Targetes d'Àlbums (Carpetes) */
-    .albums-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    /* Contenidor ample per a les files de panells verticals */
+    .library-wrapper {
+      width: 100%;
+      max-width: 1200px;
     }
 
-    .album-card {
+    .section-label {
+      font-size: 0.95em;
+      color: var(--secondary-text);
+      margin-bottom: 16px;
+      padding-left: 4px;
+    }
+
+    /* Graella en files (com el teu esbós de 5 rectangles verticals) */
+    .albums-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    /* Rectangle vertical de cada àlbum */
+    .album-pillar {
+      position: relative;
+      height: 360px;
       background-color: var(--card-bg);
       border-radius: 10px;
-      padding: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      transition: background-color 0.2s ease;
-    }
-
-    .album-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
+      overflow: hidden;
       cursor: pointer;
-      user-select: none;
-    }
-
-    .album-cover {
-      width: 110px;
-      height: 110px;
-      object-fit: cover;
-      border-radius: 6px;
-      background-color: #2a2a2a;
-      flex-shrink: 0;
-    }
-
-    .album-info {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      border: 2px solid transparent;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
-      padding-top: 4px;
-      flex-grow: 1;
+      justify-content: flex-end;
     }
 
-    .album-title {
-      font-size: 1.35em;
+    .album-pillar:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    .album-pillar.active {
+      border-color: var(--accent-color);
+      transform: translateY(-4px);
+    }
+
+    /* Imatge ocupant tot el rectangle vertical */
+    .album-pillar-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease, filter 0.35s ease;
+      z-index: 1;
+    }
+
+    .album-pillar:hover .album-pillar-bg {
+      transform: scale(1.04);
+    }
+
+    /* Degradat fosc perquè el títol es llegeixi sempre bé sobre la imatge */
+    .album-pillar-overlay {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%);
+      padding: 24px 14px 16px;
+      text-align: center;
+    }
+
+    .album-pillar-title {
+      font-size: 1.1em;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
     }
 
-    .toggle-arrow {
-      font-size: 1.2em;
-      font-weight: bold;
-      color: var(--text-color);
-      display: inline-block;
-      transition: transform 0.25s ease;
-      width: fit-content;
-    }
-
-    .album-card.collapsed .toggle-arrow {
-      transform: rotate(180deg);
+    .album-pillar-count {
+      font-size: 0.8em;
       color: var(--secondary-text);
+      margin-top: 4px;
+    }
+
+    /* Panell desplegable amb les cançons de l'àlbum seleccionat */
+    .tracklist-drawer {
+      display: none;
+      margin-top: 24px;
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      border-top: 3px solid var(--accent-color);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tracklist-drawer.open {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #333;
+    }
+
+    .drawer-title {
+      font-size: 1.3em;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent-color);
+    }
+
+    .close-drawer {
+      background: transparent;
+      border: 1px solid #444;
+      color: var(--secondary-text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85em;
+    }
+
+    .close-drawer:hover {
+      background-color: var(--hover-bg);
+      color: #fff;
     }
 
     .album-songs {
       list-style: none;
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .album-card.collapsed .album-songs {
-      display: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
     }
 
     .song-item {
-      padding: 8px 10px;
-      border-radius: 6px;
+      background-color: #161616;
+      padding: 12px 16px;
+      border-radius: 8px;
       cursor: pointer;
-      font-size: 0.98em;
+      font-size: 0.95em;
       font-weight: 600;
       color: var(--text-color);
       transition: all 0.15s ease;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      border-left: 3px solid transparent;
     }
 
     .song-item:hover {
       background-color: var(--hover-bg);
-      padding-left: 14px;
+      transform: translateX(3px);
     }
 
     .song-item.active {
       color: var(--accent-color);
+      border-left-color: var(--accent-color);
       background-color: var(--hover-bg);
     }
 
@@ -188,7 +261,7 @@
 </head>
 <body>
 
-  <div class="container">
+  <div class="player-wrapper">
     <h1>LEGUERDA-MU</h1>
 
     <!-- Reproductor Principal -->
@@ -198,12 +271,25 @@
       <audio id="audio-player" controls preload="metadata">
         El teu navegador no suporta el reproductor d'àudio.
       </audio>
-      <div class="error-msg" id="error-msg">No s'ha pogut carregar l'àudio. Comprova que el fitxer no estigui buit o danyat.</div>
+      <div class="error-msg" id="error-msg">No s'ha pogut carregar l'àudio. Comprova el fitxer a GitHub.</div>
+    </div>
+  </div>
+
+  <div class="library-wrapper">
+    <div class="section-label">Llista de reproducció</div>
+
+    <!-- Files de rectangles verticals -->
+    <div class="albums-grid" id="albums-container">
+      <div class="loading-text">Carregant carpetes des de GitHub...</div>
     </div>
 
-    <!-- Contenidor d'Àlbums / Carpetes -->
-    <div class="albums-list" id="albums-container">
-      <div class="loading-text">Carregant carpetes des de GitHub...</div>
+    <!-- Llista desplegable de cançons en clicar sobre un rectangle -->
+    <div class="tracklist-drawer" id="tracklist-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title" id="drawer-album-title">NOM ÀLBUM</div>
+        <button class="close-drawer" id="close-drawer-btn">Tancar ✕</button>
+      </div>
+      <ul class="album-songs" id="drawer-songs-list"></ul>
     </div>
   </div>
 
@@ -213,17 +299,23 @@
     const BRANCA = 'main';
     const CARPETA_BASE = 'musica';
 
-    // SVG net sense caràcters conflictius
-    const IMATGE_PER_DEFECTE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%232a2a2a'/%3E%3Ccircle cx='60' cy='60' r='24' fill='none' stroke='%23666' stroke-width='4'/%3E%3Ccircle cx='60' cy='60' r='6' fill='%23666'/%3E%3C/svg%3E";
+    const IMATGE_PER_DEFECTE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='360' viewBox='0 0 200 360'%3E%3Crect width='200' height='360' fill='%231e1e1e'/%3E%3Ccircle cx='100' cy='160' r='32' fill='none' stroke='%23444' stroke-width='4'/%3E%3Ccircle cx='100' cy='160' r='8' fill='%23444'/%3E%3C/svg%3E";
 
     document.addEventListener('DOMContentLoaded', () => {
       const audioPlayer = document.getElementById('audio-player');
       const currentTitle = document.getElementById('current-title');
       const albumsContainer = document.getElementById('albums-container');
       const errorMsg = document.getElementById('error-msg');
+      
+      const tracklistDrawer = document.getElementById('tracklist-drawer');
+      const drawerAlbumTitle = document.getElementById('drawer-album-title');
+      const drawerSongsList = document.getElementById('drawer-songs-list');
+      const closeDrawerBtn = document.getElementById('close-drawer-btn');
 
+      let dadesAlbums = {};
       let llistaGlobalCancons = [];
       let rutaReproduint = null;
+      let clauAlbumObert = null;
 
       function formatejarNom(nom) {
         return nom
@@ -231,7 +323,6 @@
           .replace(/_/g, " ");
       }
 
-      // Genera l'enllaç directe al fitxer al repositori de GitHub (evita esperes de GitHub Pages i problemes d'espais)
       function obtenirUrlFitxer(rutaRelativa) {
         const rutaCodificada = rutaRelativa.split('/').map(segment => encodeURIComponent(segment)).join('/');
         return `https://raw.githubusercontent.com/${USUARI_GITHUB}/${REPO_GITHUB}/${BRANCA}/${rutaCodificada}`;
@@ -272,13 +363,14 @@
             }
           });
 
-          renderitzarAlbums(albums);
+          dadesAlbums = albums;
+          renderitzarGraella(albums);
         } catch (error) {
           albumsContainer.innerHTML = `<div class="loading-text">Error carregant la música: ${error.message}</div>`;
         }
       }
 
-      function renderitzarAlbums(albums) {
+      function renderitzarGraella(albums) {
         albumsContainer.innerHTML = '';
         llistaGlobalCancons = [];
 
@@ -292,54 +384,75 @@
           const album = albums[clau];
           if (album.cancons.length === 0) return;
 
-          const card = document.createElement('div');
-          card.className = 'album-card collapsed';
+          album.cancons.forEach(c => llistaGlobalCancons.push(c));
 
-          const header = document.createElement('div');
-          header.className = 'album-header';
+          const pillar = document.createElement('div');
+          pillar.className = 'album-pillar';
+          pillar.dataset.clau = clau;
 
           const img = document.createElement('img');
-          img.className = 'album-cover';
+          img.className = 'album-pillar-bg';
           img.src = album.portada;
           img.alt = album.titol;
           img.onerror = () => { img.src = IMATGE_PER_DEFECTE; };
 
-          const infoDiv = document.createElement('div');
-          infoDiv.className = 'album-info';
-          infoDiv.innerHTML = `
-            <div class="album-title">${album.titol}</div>
-            <span class="toggle-arrow">^</span>
-            <ul class="album-songs"></ul>
+          const overlay = document.createElement('div');
+          overlay.className = 'album-pillar-overlay';
+          overlay.innerHTML = `
+            <div class="album-pillar-title">${album.titol}</div>
+            <div class="album-pillar-count">${album.cancons.length} ${album.cancons.length === 1 ? 'cançó' : 'cançons'}</div>
           `;
 
-          header.appendChild(img);
-          header.appendChild(infoDiv);
+          pillar.appendChild(img);
+          pillar.appendChild(overlay);
 
-          const ulCancons = infoDiv.querySelector('.album-songs');
-
-          album.cancons.forEach(canco => {
-            llistaGlobalCancons.push(canco);
-            const li = document.createElement('li');
-            li.className = 'song-item';
-            li.dataset.ruta = canco.ruta;
-            li.innerHTML = `<span>-${canco.nom}</span>`;
-
-            li.addEventListener('click', (e) => {
-              e.stopPropagation();
-              reproduirCanco(canco);
-            });
-
-            ulCancons.appendChild(li);
+          pillar.addEventListener('click', () => {
+            if (clauAlbumObert === clau) {
+              tancarDesplegable();
+            } else {
+              obrirDesplegable(clau);
+            }
           });
 
-          card.addEventListener('click', () => {
-            card.classList.toggle('collapsed');
-          });
-
-          card.appendChild(header);
-          albumsContainer.appendChild(card);
+          albumsContainer.appendChild(pillar);
         });
       }
+
+      function obrirDesplegable(clau) {
+        clauAlbumObert = clau;
+        const album = dadesAlbums[clau];
+
+        document.querySelectorAll('.album-pillar').forEach(el => {
+          el.classList.toggle('active', el.dataset.clau === clau);
+        });
+
+        drawerAlbumTitle.textContent = album.titol;
+        drawerSongsList.innerHTML = '';
+
+        album.cancons.forEach(canco => {
+          const li = document.createElement('li');
+          li.className = 'song-item' + (canco.ruta === rutaReproduint ? ' active' : '');
+          li.dataset.ruta = canco.ruta;
+          li.innerHTML = `<span>${canco.nom}</span><span>▶</span>`;
+
+          li.addEventListener('click', () => {
+            reproduirCanco(canco);
+          });
+
+          drawerSongsList.appendChild(li);
+        });
+
+        tracklistDrawer.classList.add('open');
+        tracklistDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function tancarDesplegable() {
+        clauAlbumObert = null;
+        tracklistDrawer.classList.remove('open');
+        document.querySelectorAll('.album-pillar').forEach(el => el.classList.remove('active'));
+      }
+
+      closeDrawerBtn.addEventListener('click', tancarDesplegable);
 
       function reproduirCanco(canco) {
         errorMsg.style.display = 'none';
